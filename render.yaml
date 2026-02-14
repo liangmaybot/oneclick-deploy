@@ -1,0 +1,24 @@
+services:
+  - type: worker
+    name: openclaw-agent
+    env: node
+    region: oregon
+    plan: starter
+    buildCommand: npm install -g openclaw && openclaw onboard --install-daemon
+    startCommand: openclaw gateway start --foreground
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: DISCORD_BOT_TOKEN
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENCLAW_MODEL
+        value: anthropic/claude-sonnet-4-5
+      - key: OPENCLAW_THINKING
+        value: low
+    autoDeploy: true

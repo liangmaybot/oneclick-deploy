@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  openclaw:
+    image: node:22-alpine
+    container_name: openclaw-agent
+    working_dir: /app
+    
+    # Install and run OpenClaw
+    command: >
+      sh -c "npm install -g openclaw &&
+             openclaw onboard --install-daemon &&
+             openclaw gateway start --foreground"
+    
+    # Environment variables
+    environment:
+      # Set your messaging platform token here
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN:-}
+      - WHATSAPP_TOKEN=${WHATSAPP_TOKEN:-}
+      
+      # OpenClaw configuration
+      - OPENCLAW_MODEL=anthropic/claude-sonnet-4-5
+      - OPENCLAW_THINKING=low
+      
+      # Optional: API keys for additional features
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      
+    # Port mapping
+    ports:
+      - "18789:18789"
+    
+    # Persistent storage
+    volumes:
+      - openclaw-data:/root/.openclaw
+      - openclaw-config:/app
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "openclaw", "gateway", "status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  openclaw-data:
+    driver: local
+  openclaw-config:
+    driver: local
